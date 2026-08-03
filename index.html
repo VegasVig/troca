@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Troca de Horário e Posto — Vegas Vigilância</title>
+<link rel="icon" href="assets/logovegas.png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --preto:#0A0A0A; --grafite:#1E1E1E; --grafite2:#2A2A2A;
+  --cinza:#8A8A8A; --prata:#C0C0C0; --prata-claro:#E8E8E8;
+  --ok:#3ECF8E; --erro:#E5484D; --alerta:#F5A524;
+  --borda:rgba(192,192,192,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--preto);color:var(--prata-claro);
+  font-family:'Rajdhani',system-ui,sans-serif;font-size:17px;line-height:1.45}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 500px at 50% -10%,rgba(192,192,192,.10),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(192,192,192,.035) 0 1px,transparent 1px 44px),
+    repeating-linear-gradient(90deg,rgba(192,192,192,.035) 0 1px,transparent 1px 44px);}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px 16px 60px}
+
+header{text-align:center;padding:14px 0 22px}
+header img{height:74px;filter:drop-shadow(0 0 14px rgba(192,192,192,.25))}
+h1{font-family:'Orbitron',sans-serif;font-weight:800;font-size:22px;letter-spacing:.14em;
+  margin:14px 0 4px;text-transform:uppercase;
+  background:linear-gradient(180deg,#fff,var(--prata) 60%,var(--cinza));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--cinza);font-size:14px;letter-spacing:.22em;text-transform:uppercase}
+
+.aviso{border:1px solid rgba(245,165,36,.35);background:rgba(245,165,36,.07);
+  border-radius:12px;padding:13px 15px;font-size:15px;color:#F7D08A;margin-bottom:20px}
+.aviso b{color:#FFD79A}
+
+.card{background:linear-gradient(180deg,rgba(42,42,42,.55),rgba(30,30,30,.55));
+  border:1px solid var(--borda);border-radius:16px;padding:18px 16px;margin-bottom:16px;
+  backdrop-filter:blur(9px)}
+.card h2{font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--prata);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.card h2 .n{width:26px;height:26px;flex:0 0 26px;border:1px solid var(--borda);border-radius:8px;
+  display:grid;place-items:center;font-size:12px;color:var(--prata-claro);background:rgba(0,0,0,.4)}
+
+label{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--cinza);margin:0 0 6px;font-weight:600}
+input,select,textarea{width:100%;background:#141414;color:var(--prata-claro);
+  border:1px solid var(--borda);border-radius:10px;padding:12px 13px;font-family:inherit;font-size:16px;
+  outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--prata);box-shadow:0 0 0 3px rgba(192,192,192,.12)}
+select,option{background-color:#141414;color:var(--prata-claro)}
+textarea{min-height:96px;resize:vertical}
+.campo{margin-bottom:14px}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.linha{grid-template-columns:1fr}}
+.dica{font-size:13px;color:var(--cinza);margin-top:5px;text-transform:none;letter-spacing:0}
+.obrig{color:var(--erro)}
+
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--borda);border-radius:12px;
+  padding:13px 14px;cursor:pointer;background:rgba(0,0,0,.28);transition:.15s}
+.opt:hover{border-color:rgba(192,192,192,.4)}
+.opt input{width:auto;flex:0 0 auto;margin-top:3px;accent-color:var(--prata)}
+.opt.sel{border-color:var(--prata);background:rgba(192,192,192,.09)}
+.opt .t{font-weight:700;letter-spacing:.05em}
+.opt .d{font-size:14px;color:var(--cinza)}
+
+.oculto{display:none}
+
+.sigbox{border:1px solid var(--borda);border-radius:12px;background:#0f0f0f;overflow:hidden}
+.sigbox canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
+.sigbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;
+  border-top:1px solid var(--borda);background:rgba(0,0,0,.5)}
+.sigbar span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza)}
+.limpar{background:none;border:1px solid var(--borda);color:var(--prata);border-radius:8px;
+  padding:6px 12px;font-family:inherit;font-size:13px;cursor:pointer;letter-spacing:.08em;text-transform:uppercase}
+.limpar:hover{border-color:var(--prata)}
+
+.check{display:flex;gap:11px;align-items:flex-start;font-size:15px;color:var(--prata);
+  text-transform:none;letter-spacing:0;line-height:1.4}
+.check input{width:auto;flex:0 0 auto;margin-top:3px;accent-color:var(--ok)}
+
+.enviar{width:100%;padding:17px;border:none;border-radius:12px;cursor:pointer;
+  font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  background:linear-gradient(180deg,var(--prata-claro),var(--prata) 55%,#9d9d9d);color:#0A0A0A;
+  box-shadow:0 8px 26px rgba(192,192,192,.18);transition:.18s}
+.enviar:hover{transform:translateY(-1px)}
+.enviar:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.enviar.ok{background:linear-gradient(180deg,#6ee7b7,var(--ok));color:#052e1a}
+
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:15px;display:none}
+.msg.e{display:block;background:rgba(229,72,77,.1);border:1px solid rgba(229,72,77,.4);color:#FF9A9D}
+
+/* sucesso */
+#tela-ok{display:none;text-align:center;padding:26px 6px}
+#tela-ok .ico{font-size:52px}
+#tela-ok h2{font-family:'Orbitron',sans-serif;letter-spacing:.14em;margin:10px 0 6px;font-size:19px}
+.proto{font-family:'Orbitron',sans-serif;font-size:30px;letter-spacing:.1em;color:#fff;margin:16px 0 4px}
+.resumo{text-align:left;border:1px solid var(--borda);border-radius:12px;padding:14px;margin:20px 0;font-size:15px}
+.resumo div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed rgba(192,192,192,.12)}
+.resumo div:last-child{border:none}
+.resumo b{color:var(--prata);font-weight:600}
+.btns{display:grid;gap:10px}
+.btn2{padding:14px;border-radius:11px;border:1px solid var(--borda);background:rgba(0,0,0,.4);
+  color:var(--prata-claro);font-family:inherit;font-size:15px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;cursor:pointer;text-decoration:none;display:block}
+.btn2:hover{border-color:var(--prata)}
+.duplic{margin-top:20px;background:#fdecea;border:2px solid #d32f2f;color:#b3231f;
+  border-radius:10px;padding:14px;font-weight:700;text-align:left;font-size:15px}
+
+footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;padding-top:26px}
+@media print{body::before{display:none}.card,.enviar,.aviso{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img src="assets/logovegas.png" alt="Vegas Vigilância e Segurança">
+  <h1>Troca de Horário / Posto</h1>
+  <div class="sub">Vegas Vigilância e Segurança</div>
+</header>
+
+<div id="form-area">
+
+  <div class="aviso">
+    <b>Leia antes de enviar.</b> A troca só passa a valer <b>depois da aprovação do supervisor</b>.
+    Enviar a solicitação não autoriza a mudança de escala. Solicitações duplicadas ou com dados
+    falsos são passíveis de medida administrativa.
+  </div>
+
+  <!-- 1 -->
+  <div class="card">
+    <h2><span class="n">1</span>Quem está solicitando</h2>
+    <div class="campo"><label>Nome completo <span class="obrig">*</span></label>
+      <input id="nome" autocomplete="name" placeholder="Nome como consta no cadastro"></div>
+    <div class="linha">
+      <div class="campo"><label>Matrícula</label><input id="matricula" inputmode="numeric"></div>
+      <div class="campo"><label>Função</label><input id="funcao" placeholder="Vigilante, porteiro..."></div>
+    </div>
+    <div class="campo"><label>WhatsApp <span class="obrig">*</span></label>
+      <input id="telefone" inputmode="tel" placeholder="(24) 90000-0000" maxlength="16"></div>
+    <div class="linha">
+      <div class="campo"><label>Posto atual <span class="obrig">*</span></label>
+        <input id="postoAtual" list="l-postos" placeholder="Selecione ou digite"><datalist id="l-postos"></datalist></div>
+      <div class="campo"><label>Turno atual <span class="obrig">*</span></label>
+        <select id="turnoAtual"><option value="">Selecione</option></select></div>
+    </div>
+    <div class="campo"><label>Escala</label><select id="escala"><option value="">Selecione</option></select></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <h2><span class="n">2</span>O que você quer trocar</h2>
+    <div class="opts" id="g-tipo">
+      <label class="opt"><input type="radio" name="tipo" value="Dia por dia">
+        <span><span class="t">Dia por dia</span><br><span class="d">Troco um dia da minha escala com outro colega.</span></span></label>
+      <label class="opt"><input type="radio" name="tipo" value="Turno por turno">
+        <span><span class="t">Turno por turno</span><br><span class="d">Passo do meu turno para outro turno.</span></span></label>
+      <label class="opt"><input type="radio" name="tipo" value="Posto por posto">
+        <span><span class="t">Posto por posto</span><br><span class="d">Passo do meu posto de serviço para outro posto.</span></span></label>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <h2><span class="n">3</span>Por quanto tempo</h2>
+    <div class="opts" id="g-mod">
+      <label class="opt"><input type="radio" name="mod" value="Temporária" checked>
+        <span><span class="t">Temporária</span><br><span class="d">Vale só por um período determinado.</span></span></label>
+      <label class="opt"><input type="radio" name="mod" value="Definitiva">
+        <span><span class="t">Definitiva</span><br><span class="d">Passa a ser a minha nova escala.</span></span></label>
+    </div>
+    <div id="bloco-periodo" style="margin-top:14px">
+      <div class="linha">
+        <div class="campo"><label>Início do período <span class="obrig">*</span></label><input type="date" id="periodoInicio"></div>
+        <div class="campo"><label>Fim do período <span class="obrig">*</span></label><input type="date" id="periodoFim"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card" id="card-det">
+    <h2><span class="n">4</span>Detalhe da troca</h2>
+
+    <div id="det-dia" class="oculto">
+      <div class="linha">
+        <div class="campo"><label>Dia que eu deixo de trabalhar <span class="obrig">*</span></label><input type="date" id="dataOrigem"></div>
+        <div class="campo"><label>Dia que eu vou trabalhar <span class="obrig">*</span></label><input type="date" id="dataDestino"></div>
+      </div>
+    </div>
+
+    <div id="det-turno" class="oculto">
+      <div class="campo"><label>Turno desejado <span class="obrig">*</span></label>
+        <select id="turnoDestino"><option value="">Selecione</option></select></div>
+    </div>
+
+    <div id="det-posto" class="oculto">
+      <div class="campo"><label>Posto desejado <span class="obrig">*</span></label>
+        <input id="postoDestino" list="l-postos2" placeholder="Selecione ou digite"><datalist id="l-postos2"></datalist></div>
+    </div>
+
+    <div id="det-vazio" class="dica">Escolha primeiro o tipo de troca no passo 2.</div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card">
+    <h2><span class="n">5</span>Solicita a quem</h2>
+    <div class="campo"><label>Nome do colega envolvido <span class="obrig">*</span></label>
+      <input id="colegaNome" placeholder="Quem vai assumir / trocar com você">
+      <div class="dica">É o colega que fica no seu lugar (ou com quem você troca).</div></div>
+    <div class="linha">
+      <div class="campo"><label>Matrícula do colega</label><input id="colegaMatricula" inputmode="numeric"></div>
+      <div class="campo"><label>WhatsApp do colega</label><input id="colegaTelefone" inputmode="tel" maxlength="16"></div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card">
+    <h2><span class="n">6</span>Motivo</h2>
+    <div class="campo"><label>Explique o motivo da troca <span class="obrig">*</span></label>
+      <textarea id="motivo" maxlength="600" placeholder="Seja objetivo. Ex.: consulta médica agendada, compromisso familiar, curso..."></textarea>
+      <div class="dica"><span id="cont">0</span>/600 — mínimo de 15 caracteres.</div></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="card">
+    <h2><span class="n">7</span>Assinaturas</h2>
+    <div class="campo">
+      <label>Assinatura do solicitante <span class="obrig">*</span></label>
+      <div class="sigbox">
+        <canvas id="sig1"></canvas>
+        <div class="sigbar"><span id="nome-sig1">Solicitante</span><button type="button" class="limpar" data-alvo="sig1">Limpar</button></div>
+      </div>
+    </div>
+    <div class="campo">
+      <label>Assinatura do colega envolvido <span class="obrig">*</span></label>
+      <div class="sigbox">
+        <canvas id="sig2"></canvas>
+        <div class="sigbar"><span id="nome-sig2">Colega</span><button type="button" class="limpar" data-alvo="sig2">Limpar</button></div>
+      </div>
+      <div class="dica">Assine com o dedo (celular) ou com o mouse. O colega precisa estar de acordo.</div>
+    </div>
+    <div class="campo" style="margin-top:16px">
+      <label class="check"><input type="checkbox" id="ciente">
+        Declaro que as informações são verdadeiras, que o colega está ciente e de acordo, e que a
+        troca só vale após a aprovação do supervisor.</label>
+    </div>
+  </div>
+
+  <button class="enviar" id="btn">Enviar solicitação</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div id="tela-ok">
+  <div class="ico">✓</div>
+  <h2>Solicitação registrada</h2>
+  <div class="sub">Protocolo</div>
+  <div class="proto" id="ok-proto">TRC-0000</div>
+  <div class="dica">Guarde este número. Ele identifica sua solicitação.</div>
+  <div class="resumo" id="ok-resumo"></div>
+  <div class="btns">
+    <a class="btn2" id="ok-whats" target="_blank" rel="noopener">Avisar a supervisão no WhatsApp</a>
+    <button class="btn2" onclick="location.reload()">Fazer nova solicitação</button>
+  </div>
+  <div class="duplic">Não envie a mesma solicitação duas vezes. Você já tem protocolo — reenvio duplicado
+    gera retrabalho na escala e está sujeito a medida administrativa.</div>
+</div>
+
+<footer>Vegas Vigilância e Segurança · Uso interno</footer>
+</div>
+
+<script>
+const API_URL = 'Chttps://script.google.com/macros/s/AKfycbypIVC5lbX8EFaNIwctZlmlKUsI7JnyO4V0uQcCGLF1h2AI0A9RXNc-Q1oTXPoQluEl/exec';
+
+const RESERVA = {
+  Postos:['Sede Administrativa','Portaria Central','Ronda Motorizada'],
+  Turnos:['07:00 às 19:00','19:00 às 07:00','07:30 às 19:30','19:30 às 07:30','08:00 às 17:00','Administrativo','Outro'],
+  Escalas:['12x36','12x24','5x2','6x1','44h semanais','Outra']
+};
+
+const $ = id => document.getElementById(id);
+
+// ── listas
+(async function carregarListas(){
+  let L = RESERVA;
+  try{
+    const r = await fetch(API_URL+'?action=listas');
+    const j = await r.json();
+    if(j.ok && j.listas) L = Object.assign({}, RESERVA, j.listas);
+  }catch(e){}
+  const dl = (el,arr)=>{ el.innerHTML = arr.map(v=>`<option value="${v}">`).join(''); };
+  const sel = (el,arr)=>{ el.innerHTML = '<option value="">Selecione</option>' + arr.map(v=>`<option>${v}</option>`).join(''); };
+  dl($('l-postos'), L.Postos||[]); dl($('l-postos2'), L.Postos||[]);
+  sel($('turnoAtual'), L.Turnos||[]); sel($('turnoDestino'), L.Turnos||[]);
+  sel($('escala'), L.Escalas||[]);
+})();
+
+// ── máscara telefone
+function mask(el){
+  el.addEventListener('input',()=>{
+    let v = el.value.replace(/\D/g,'').slice(0,11);
+    if(v.length>6) el.value = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+    else if(v.length>2) el.value = `(${v.slice(0,2)}) ${v.slice(2)}`;
+    else el.value = v;
+  });
+}
+mask($('telefone')); mask($('colegaTelefone'));
+
+$('motivo').addEventListener('input',e=>$('cont').textContent=e.target.value.length);
+$('nome').addEventListener('input',e=>$('nome-sig1').textContent=e.target.value.trim()||'Solicitante');
+$('colegaNome').addEventListener('input',e=>$('nome-sig2').textContent=e.target.value.trim()||'Colega');
+
+// ── radios
+function marcar(grupo){
+  document.querySelectorAll(`#${grupo} .opt`).forEach(o=>o.classList.toggle('sel', o.querySelector('input').checked));
+}
+document.querySelectorAll('#g-tipo input').forEach(i=>i.addEventListener('change',()=>{
+  marcar('g-tipo');
+  const t = i.value;
+  $('det-dia').classList.toggle('oculto', t!=='Dia por dia');
+  $('det-turno').classList.toggle('oculto', t!=='Turno por turno');
+  $('det-posto').classList.toggle('oculto', t!=='Posto por posto');
+  $('det-vazio').classList.add('oculto');
+}));
+document.querySelectorAll('#g-mod input').forEach(i=>i.addEventListener('change',()=>{
+  marcar('g-mod');
+  $('bloco-periodo').classList.toggle('oculto', i.value!=='Temporária');
+}));
+marcar('g-mod');
+
+// ── assinatura
+function padAssinatura(id){
+  const c = $(id), ctx = c.getContext('2d');
+  let desenhando=false, vazio=true;
+  function resize(){
+    const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
+    const img = vazio?null:c.toDataURL();
+    c.width = r.width*dpr; c.height = r.height*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.lineWidth=2.4; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.strokeStyle='#E8E8E8';
+    if(img){ const im=new Image(); im.onload=()=>ctx.drawImage(im,0,0,r.width,r.height); im.src=img; }
+  }
+  const pos = e => { const r=c.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; };
+  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);desenhando=true;vazio=false;
+    const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+  c.addEventListener('pointermove',e=>{if(!desenhando)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+  c.addEventListener('pointerup',()=>desenhando=false);
+  c.addEventListener('pointerleave',()=>desenhando=false);
+  window.addEventListener('resize',resize);
+  resize();
+  return {
+    vazio:()=>vazio,
+    limpar:()=>{ctx.clearRect(0,0,c.width,c.height);vazio=true;},
+    dados:()=>{
+      const t=document.createElement('canvas'); t.width=c.width; t.height=c.height;
+      const g=t.getContext('2d'); g.fillStyle='#FFFFFF'; g.fillRect(0,0,t.width,t.height);
+      g.drawImage(c,0,0);
+      // inverte traço claro para escuro sobre fundo branco
+      const d=g.getImageData(0,0,t.width,t.height), px=d.data;
+      for(let i=0;i<px.length;i+=4){ if(px[i]>150&&px[i+1]>150&&px[i+2]>150&&px[i+3]===255&&
+        !(px[i]===255&&px[i+1]===255&&px[i+2]===255)){px[i]=20;px[i+1]=20;px[i+2]=20;} }
+      g.putImageData(d,0,0);
+      return t.toDataURL('image/png');
+    }
+  };
+}
+const pads = {sig1:padAssinatura('sig1'), sig2:padAssinatura('sig2')};
+document.querySelectorAll('.limpar').forEach(b=>b.addEventListener('click',()=>pads[b.dataset.alvo].limpar()));
+
+// ── envio
+function erro(t){ const m=$('msg'); m.className='msg e'; m.textContent=t; m.scrollIntoView({behavior:'smooth',block:'center'}); }
+
+$('btn').addEventListener('click', async ()=>{
+  $('msg').className='msg';
+  const tipo = document.querySelector('#g-tipo input:checked');
+  const mod  = document.querySelector('#g-mod input:checked');
+
+  const d = {
+    action:'criar',
+    nome:$('nome').value.trim(), matricula:$('matricula').value.trim(),
+    funcao:$('funcao').value.trim(), telefone:$('telefone').value.trim(),
+    postoAtual:$('postoAtual').value.trim(), turnoAtual:$('turnoAtual').value,
+    escala:$('escala').value,
+    tipoTroca:tipo?tipo.value:'', modalidade:mod?mod.value:'',
+    dataOrigem:$('dataOrigem').value, dataDestino:$('dataDestino').value,
+    periodoInicio:$('periodoInicio').value, periodoFim:$('periodoFim').value,
+    turnoDestino:$('turnoDestino').value, postoDestino:$('postoDestino').value.trim(),
+    colegaNome:$('colegaNome').value.trim(), colegaMatricula:$('colegaMatricula').value.trim(),
+    colegaTelefone:$('colegaTelefone').value.trim(),
+    motivo:$('motivo').value.trim()
+  };
+
+  if(!d.nome) return erro('Informe seu nome completo.');
+  if(d.telefone.replace(/\D/g,'').length<10) return erro('Informe um WhatsApp válido com DDD.');
+  if(!d.postoAtual) return erro('Informe o posto atual.');
+  if(!d.turnoAtual) return erro('Selecione o turno atual.');
+  if(!d.tipoTroca) return erro('Escolha o que você quer trocar (passo 2).');
+  if(d.modalidade==='Temporária' && (!d.periodoInicio || !d.periodoFim)) return erro('Informe o período da troca temporária.');
+  if(d.periodoInicio && d.periodoFim && d.periodoFim < d.periodoInicio) return erro('O fim do período não pode ser antes do início.');
+  if(d.tipoTroca==='Dia por dia' && (!d.dataOrigem || !d.dataDestino)) return erro('Informe os dois dias da troca (passo 4).');
+  if(d.tipoTroca==='Turno por turno' && !d.turnoDestino) return erro('Selecione o turno desejado (passo 4).');
+  if(d.tipoTroca==='Turno por turno' && d.turnoDestino===d.turnoAtual) return erro('O turno desejado é igual ao turno atual.');
+  if(d.tipoTroca==='Posto por posto' && !d.postoDestino) return erro('Informe o posto desejado (passo 4).');
+  if(d.tipoTroca==='Posto por posto' && d.postoDestino.toLowerCase()===d.postoAtual.toLowerCase()) return erro('O posto desejado é igual ao posto atual.');
+  if(!d.colegaNome) return erro('Informe o nome do colega envolvido.');
+  if(d.motivo.length<15) return erro('Descreva o motivo com mais detalhe (mínimo 15 caracteres).');
+  if(pads.sig1.vazio()) return erro('Falta a assinatura do solicitante.');
+  if(pads.sig2.vazio()) return erro('Falta a assinatura do colega envolvido.');
+  if(!$('ciente').checked) return erro('Marque a declaração no final do formulário.');
+
+  d.assinSolicitante = pads.sig1.dados();
+  d.assinColega = pads.sig2.dados();
+
+  const btn=$('btn'); btn.disabled=true; btn.textContent='Enviando...';
+  try{
+    const r = await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});
+    const j = await r.json();
+    if(!j.ok){ btn.disabled=false; btn.textContent='Enviar solicitação'; return erro(j.erro||'Não foi possível registrar.'); }
+
+    btn.classList.add('ok'); btn.textContent='Enviado ✓';
+    $('ok-proto').textContent = j.protocolo;
+    $('ok-whats').href = j.whatsapp || '#';
+    const det = d.tipoTroca==='Dia por dia' ? `${br(d.dataOrigem)} → ${br(d.dataDestino)}`
+              : d.tipoTroca==='Turno por turno' ? `${d.turnoAtual} → ${d.turnoDestino}`
+              : `${d.postoAtual} → ${d.postoDestino}`;
+    $('ok-resumo').innerHTML = [
+      ['Solicitante', d.nome],['Tipo', d.tipoTroca],['Detalhe', det],
+      ['Modalidade', d.modalidade + (d.modalidade==='Temporária'?` (${br(d.periodoInicio)} a ${br(d.periodoFim)})`:'')],
+      ['Colega', d.colegaNome],['Situação','Aguardando supervisor']
+    ].map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join('');
+    $('form-area').style.display='none';
+    $('tela-ok').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){
+    btn.disabled=false; btn.textContent='Enviar solicitação';
+    erro('Falha de conexão. Verifique a internet e tente novamente.');
+  }
+});
+function br(iso){ if(!iso) return '—'; const [a,m,d]=iso.split('-'); return `${d}/${m}/${a}`; }
+</script>
+</body>
+</html>
