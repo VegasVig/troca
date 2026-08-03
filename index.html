@@ -149,17 +149,23 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
     <div class="linha">
       <div class="campo"><label>CPF <span class="obrig">*</span></label>
         <input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
-      <div class="campo"><label>Função</label><input id="funcao" placeholder="Vigilante, porteiro..."></div>
+      <div class="campo"><label>Cargo <span class="obrig">*</span></label>
+        <select id="funcao"><option value="">Selecione o seu cargo</option></select></div>
     </div>
+    <div class="campo oculto" id="campo-funcao-outra"><label>Qual cargo?</label>
+      <input id="funcaoOutra" placeholder="Escreva o cargo como consta no contracheque"></div>
     <div class="campo"><label>WhatsApp <span class="obrig">*</span></label>
       <input id="telefone" inputmode="tel" placeholder="(24) 90000-0000" maxlength="16"></div>
     <div class="linha">
-      <div class="campo"><label>Posto atual <span class="obrig">*</span></label>
-        <input id="postoAtual" list="l-postos" placeholder="Selecione ou digite"><datalist id="l-postos"></datalist></div>
-      <div class="campo"><label>Turno atual <span class="obrig">*</span></label>
+      <div class="campo"><label>Cidade <span class="obrig">*</span></label>
+        <select id="cidadeAtual"><option value="">Selecione a cidade</option></select></div>
+      <div class="campo"><label>Posto de serviço atual <span class="obrig">*</span></label>
+        <select id="postoAtual" disabled><option value="">Escolha a cidade primeiro</option></select></div>
+    </div>
+    <div class="linha">
+      <div class="campo"><label>Horário atual <span class="obrig">*</span></label>
         <select id="turnoAtual"><option value="">Selecione</option></select></div>
     </div>
-    <div class="campo"><label>Escala</label><select id="escala"><option value="">Selecione</option></select></div>
   </div>
 
   <!-- 2 -->
@@ -204,13 +210,18 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
     </div>
 
     <div id="det-turno" class="oculto">
-      <div class="campo"><label>Turno desejado <span class="obrig">*</span></label>
+      <div class="campo"><label>Horário desejado <span class="obrig">*</span></label>
         <select id="turnoDestino"><option value="">Selecione</option></select></div>
+      <div class="dica">O horário já inclui a escala. Ex.: sair de 12x36 Noturno para 12x36 Diurno.</div>
     </div>
 
     <div id="det-posto" class="oculto">
-      <div class="campo"><label>Posto desejado <span class="obrig">*</span></label>
-        <input id="postoDestino" list="l-postos2" placeholder="Selecione ou digite"><datalist id="l-postos2"></datalist></div>
+      <div class="linha">
+        <div class="campo"><label>Cidade do posto desejado <span class="obrig">*</span></label>
+          <select id="cidadeDestino"><option value="">Selecione a cidade</option></select></div>
+        <div class="campo"><label>Posto desejado <span class="obrig">*</span></label>
+          <select id="postoDestino" disabled><option value="">Escolha a cidade primeiro</option></select></div>
+      </div>
     </div>
 
     <div id="det-vazio" class="dica">Escolha primeiro o tipo de troca no passo 2.</div>
@@ -227,9 +238,13 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
         <input id="colegaCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
       <div class="campo"><label>WhatsApp do colega</label><input id="colegaTelefone" inputmode="tel" maxlength="16"></div>
     </div>
-    <div class="campo"><label>Posto de serviço do colega <span class="obrig">*</span></label>
-      <input id="colegaPosto" list="l-postos" placeholder="Selecione ou digite">
-      <div class="dica">Onde o colega trabalha hoje.</div></div>
+    <div class="linha">
+      <div class="campo"><label>Cidade do colega <span class="obrig">*</span></label>
+        <select id="colegaCidade"><option value="">Selecione a cidade</option></select></div>
+      <div class="campo"><label>Posto de serviço do colega <span class="obrig">*</span></label>
+        <select id="colegaPosto" disabled><option value="">Escolha a cidade primeiro</option></select></div>
+    </div>
+    <div class="dica" style="margin-top:-4px">Onde o colega trabalha hoje.</div>
   </div>
 
   <!-- 6 -->
@@ -288,15 +303,40 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbyjKLkq8kWd6JC6a9SBHzTJjtTvX1gCCuCbv_X6xdIbdR3V7M6RhhsoM3cuCmXDaaH9/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxOP3VM3VUCXR-kFNJcwFrbFApDirg8oTYZn7uul-zTswrAnnAzB_sYUeL-_dYnSHHE/exec';
 
 const RESERVA = {
-  Postos:['Sede Administrativa','Portaria Central','Ronda Motorizada'],
-  Turnos:['07:00 às 19:00','19:00 às 07:00','07:30 às 19:30','19:30 às 07:30','08:00 às 17:00','Administrativo','Outro'],
-  Escalas:['12x36','12x24','5x2','6x1','44h semanais','Outra']
+  Cargos:{
+    "Operacional":["VIGILANTE","VIGILANTE MOTORISTA","VIGIA","PORTEIRO","CONTROLADOR DE ACESSO","FISCAL","FISCAL DE LOJA","AUXILIAR DE SERVIÇOS GERAIS","AUXILIAR DE SERVIÇOS GERAIS II","ZELADOR","JOVEM APRENDIZ"],
+    "Monitoramento":["OPERADOR DE CFTV","OPERADOR DE CFTV II","ENCARREGADO DE MONITORAMENTO","GERENTE DE MONITORAMENTO"],
+    "Alarmes":["FISCAL DE ALARMES","FISCAL DE ALARMES I","FISCAL DE ALARMES II","OPERADOR DE SISTEMA ELETRONICO DE SEGURANÇA I","OPERADOR DE SISTEMA ELETRONICO DE SEGURANÇA II"],
+    "Técnico":["AUXILIAR TECNICO","AUXILIAR DE INSTALADOR","AUXILIAR DE INSTALADOR I","INSTALADOR DE SISTEMA ELETRONICO I","INSTALADOR DE SISTEMA ELETRONICO II","INSTALADOR DE SISTEMA ELETRONICO III","INSTALADOR/MANTENEDOR DE SISTEMA ELETRONICO II","TECNICO","TECNICO I","TECNICO II","TECNICO III","TECNICO DE MANUTENÇAO ELETRONICO","TECNICO DE MANUTENÇÃO ELETRONICO","TECNICO DE SEGURANÇA","ANALISTA DE SISTEMA DE AUTOMAÇÃO","ENCARREGADO TÉCNICO","SUPERVISOR TECNICO","COORDENADOR TECNICO"],
+    "Administrativo":["ADMINISTRADOR","ASSISTENTE ADMINISTRATIVO","ASSISTENTE DE DEPARTAMENTO PESSOAL","ASSISTENTE FINANCEIRO","ASSISTENTE JURIDICO","ANALISTA JURIDICO","AUXILIAR ADMINISTRATIVO","AUXILIAR DE ESCRITÓRIO","VENDEDOR"],
+    "Liderança e gestão":["SUPERVISOR DE POSTO","SUPERVISOR DE AREA","COORDENADOR DE OPERAÇÕES","COORDENADOR DE RECURSOS OPERACIONAIS","COORDENADOR(A) COMERCIAL","COORDENADOR(A) DE ESTOQUE E SUPRIMENTO","COORDENADOR(A) DE ESTOQUE E SUPRIMENTOS","COORDENADOR(A) DE FROTA","COORDENADOR(A) DE POS VENDAS","COORDENADOR(A) DE TI","COORDENADOR(A) FINANCEIRO","COORDENADORA FINANCEIRA","ENCARREGADO DE RH","ENCARREGADO FINANCEIRO","LIDER DE RH","GERENTE COMERCIAL","GERENTE DE ATENDIMENTO","GERENTE DE ESTOQUE E SUPRIMENTOS","GERENTE DE FROTA","GERENTE DE PÓS VENDAS","GERENTE DE RECURSOS HUMANOS","GERENTE DE TI","GERENTE FINANCEIRO","GESTOR DE SEGURANÇA","SUPERINTENDENTE DE RECURSOS HUMANOS","DIRETOR"],
+    "Outro":["Outra"]
+  },
+
+  Turnos:['12x36 Diurno','12x36 Noturno','5x2 Diurno','5x2 Noturno','8h às 18h'],
+  Postos:{
+    "Barra do Piraí":["MCI Reciclagem","Ceneged BP"],
+    "Barra Mansa":["Royal Centro BM","Royal Boa Vista","Julio BF","Ceneged BM","Transporte Excelsior","Estik Filmes","Estik Filmes ASG","Expresso Massa Falida","Rede Aliança"],
+    "Miguel Pereira":["Ceneged ASG Miguel Pereira"],
+    "Niterói":["Sede Niterói"],
+    "Nova Iguaçu":["Royal"],
+    "Pinheiral":["Norsil","Perfyaço"],
+    "Piraí":["Peter's House","Mata do Amador"],
+    "Porto Real":["Vila Vitória"],
+    "Queimados":["Lanlimp"],
+    "Resende":["Tachi-S Brasil Porteiro","Tachi-S Brasil Vigilante","Nagumo","Brabus","Zen Cozinha Oriental","Udiaço","Scapini","Royal Campos Elisios","Royal Manejo"],
+    "Sapucaia":["Ceneged Sapucaia"],
+    "Três Rios":["Royal 3 Rios","Ceneged TR"],
+    "Valença":["Ceneged"],
+    "Volta Redonda":["Sede Volta Redonda","Fast Broker","Cicuta","Lauer Engenharia","Administrativo","Área Técnica","Monitoramento","Comercial","Nagumo","Royal Vila Sta Cecilia","Royal Retiro","Royal Sessenta","Royal Aterrado","Royal Amaral Peixoto","Royal São Lucas","Royale","Vincol","Gerdau","Projeto Vida","Edifício Cecisa I","Condomínio Maximum","Sind. Met. Sul Fluminense","A. Abreu Beneficiamento","Arena Emirados","Transporte Excelsior","Economy","Gran Milano"]
+  }
 };
 
 const $ = id => document.getElementById(id);
+let POSTOS = RESERVA.Postos, CARGOS = RESERVA.Cargos;
 
 // ── listas
 (async function carregarListas(){
@@ -306,12 +346,34 @@ const $ = id => document.getElementById(id);
     const j = await r.json();
     if(j.ok && j.listas) L = Object.assign({}, RESERVA, j.listas);
   }catch(e){}
-  const dl = (el,arr)=>{ el.innerHTML = arr.map(v=>`<option value="${v}">`).join(''); };
-  const sel = (el,arr)=>{ el.innerHTML = '<option value="">Selecione</option>' + arr.map(v=>`<option>${v}</option>`).join(''); };
-  dl($('l-postos'), L.Postos||[]); dl($('l-postos2'), L.Postos||[]);
-  sel($('turnoAtual'), L.Turnos||[]); sel($('turnoDestino'), L.Turnos||[]);
-  sel($('escala'), L.Escalas||[]);
+  POSTOS = (L.Postos && !Array.isArray(L.Postos)) ? L.Postos : RESERVA.Postos;
+  const sel = (el,arr,ph)=>{ el.innerHTML = `<option value="">${ph||'Selecione'}</option>` + arr.map(v=>`<option>${v}</option>`).join(''); };
+  const cidades = Object.keys(POSTOS).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  ['cidadeAtual','cidadeDestino','colegaCidade'].forEach(id=>sel($(id), cidades, 'Selecione a cidade'));
+  CARGOS = (L.Cargos && !Array.isArray(L.Cargos)) ? L.Cargos : RESERVA.Cargos;
+  $('funcao').innerHTML = '<option value="">Selecione o seu cargo</option>' +
+    Object.keys(CARGOS).map(g=>`<optgroup label="${g}">` +
+      CARGOS[g].map(c=>`<option>${c}</option>`).join('') + '</optgroup>').join('');
+  sel($('turnoAtual'), L.Turnos||RESERVA.Turnos); sel($('turnoDestino'), L.Turnos||RESERVA.Turnos);
 })();
+
+function ligarCidadePosto(idCidade, idPosto){
+  $(idCidade).addEventListener('change', ()=>{
+    const c = $(idCidade).value, alvo = $(idPosto);
+    const lista = POSTOS[c] || [];
+    if(!c){ alvo.disabled=true; alvo.innerHTML='<option value="">Escolha a cidade primeiro</option>'; return; }
+    alvo.disabled = false;
+    alvo.innerHTML = '<option value="">Selecione o posto</option>' +
+      lista.slice().sort((a,b)=>a.localeCompare(b,'pt-BR')).map(v=>`<option>${v}</option>`).join('');
+  });
+}
+ligarCidadePosto('cidadeAtual','postoAtual');
+ligarCidadePosto('cidadeDestino','postoDestino');
+ligarCidadePosto('colegaCidade','colegaPosto');
+
+$('funcao').addEventListener('change', e=>{
+  $('campo-funcao-outra').classList.toggle('oculto', e.target.value!=='Outra');
+});
 
 // ── máscara telefone
 function mask(el){
@@ -417,35 +479,42 @@ $('btn').addEventListener('click', async ()=>{
   const d = {
     action:'criar',
     nome:$('nome').value.trim(), cpf:$('cpf').value.trim(),
-    funcao:$('funcao').value.trim(), telefone:$('telefone').value.trim(),
-    postoAtual:$('postoAtual').value.trim(), turnoAtual:$('turnoAtual').value,
-    escala:$('escala').value,
+    funcao:($('funcao').value==='Outra' ? $('funcaoOutra').value.trim() : $('funcao').value),
+    telefone:$('telefone').value.trim(),
+    cidadeAtual:$('cidadeAtual').value, postoAtual:$('postoAtual').value, turnoAtual:$('turnoAtual').value,
     tipoTroca:tipo?tipo.value:'', modalidade:mod?mod.value:'',
     dataOrigem:$('dataOrigem').value, dataDestino:$('dataDestino').value,
     periodoInicio:$('periodoInicio').value, periodoFim:$('periodoFim').value,
-    turnoDestino:$('turnoDestino').value, postoDestino:$('postoDestino').value.trim(),
+    turnoDestino:$('turnoDestino').value,
+    cidadeDestino:$('cidadeDestino').value, postoDestino:$('postoDestino').value,
     colegaNome:$('colegaNome').value.trim(), colegaCpf:$('colegaCpf').value.trim(),
-    colegaTelefone:$('colegaTelefone').value.trim(), colegaPosto:$('colegaPosto').value.trim(),
+    colegaTelefone:$('colegaTelefone').value.trim(),
+    colegaCidade:$('colegaCidade').value, colegaPosto:$('colegaPosto').value,
     motivo:$('motivo').value.trim()
   };
 
   if(!d.nome) return erro('Informe seu nome completo.');
   if(!cpfValido(d.cpf)) return erro('CPF do solicitante inválido. Confira os números.');
   if(d.telefone.replace(/\D/g,'').length<10) return erro('Informe um WhatsApp válido com DDD.');
-  if(!d.postoAtual) return erro('Informe o posto atual.');
-  if(!d.turnoAtual) return erro('Selecione o turno atual.');
+  if(!d.funcao) return erro('Selecione o seu cargo.');
+  if(!d.cidadeAtual) return erro('Selecione a cidade do seu posto.');
+  if(!d.postoAtual) return erro('Selecione o seu posto de serviço atual.');
+  if(!d.turnoAtual) return erro('Selecione o seu horário atual.');
   if(!d.tipoTroca) return erro('Escolha o que você quer trocar (passo 2).');
   if(d.modalidade==='Temporária' && (!d.periodoInicio || !d.periodoFim)) return erro('Informe o período da troca temporária.');
   if(d.periodoInicio && d.periodoFim && d.periodoFim < d.periodoInicio) return erro('O fim do período não pode ser antes do início.');
   if(d.tipoTroca==='Dia por dia' && (!d.dataOrigem || !d.dataDestino)) return erro('Informe os dois dias da troca (passo 4).');
-  if(d.tipoTroca==='Turno por turno' && !d.turnoDestino) return erro('Selecione o turno desejado (passo 4).');
-  if(d.tipoTroca==='Turno por turno' && d.turnoDestino===d.turnoAtual) return erro('O turno desejado é igual ao turno atual.');
-  if(d.tipoTroca==='Posto por posto' && !d.postoDestino) return erro('Informe o posto desejado (passo 4).');
-  if(d.tipoTroca==='Posto por posto' && d.postoDestino.toLowerCase()===d.postoAtual.toLowerCase()) return erro('O posto desejado é igual ao posto atual.');
+  if(d.tipoTroca==='Turno por turno' && !d.turnoDestino) return erro('Selecione o horário desejado (passo 4).');
+  if(d.tipoTroca==='Turno por turno' && d.turnoDestino===d.turnoAtual) return erro('O horário desejado é igual ao horário atual.');
+  if(d.tipoTroca==='Posto por posto' && !d.cidadeDestino) return erro('Selecione a cidade do posto desejado (passo 4).');
+  if(d.tipoTroca==='Posto por posto' && !d.postoDestino) return erro('Selecione o posto desejado (passo 4).');
+  if(d.tipoTroca==='Posto por posto' && d.postoDestino===d.postoAtual && d.cidadeDestino===d.cidadeAtual)
+    return erro('O posto desejado é igual ao posto atual.');
   if(!d.colegaNome) return erro('Informe o nome do colega envolvido.');
   if(!cpfValido(d.colegaCpf)) return erro('CPF do colega inválido. Confira os números.');
   if(d.cpf.replace(/\D/g,'')===d.colegaCpf.replace(/\D/g,'')) return erro('O CPF do colega não pode ser igual ao seu.');
-  if(!d.colegaPosto) return erro('Informe o posto de serviço do colega.');
+  if(!d.colegaCidade) return erro('Selecione a cidade do colega.');
+  if(!d.colegaPosto) return erro('Selecione o posto de serviço do colega.');
   if(d.motivo.length<15) return erro('Descreva o motivo com mais detalhe (mínimo 15 caracteres).');
   if(pads.sig1.vazio()) return erro('Falta a assinatura do solicitante.');
   if(pads.sig2.vazio()) return erro('Falta a assinatura do colega envolvido.');
@@ -465,11 +534,12 @@ $('btn').addEventListener('click', async ()=>{
     $('ok-whats').href = j.whatsapp || '#';
     const det = d.tipoTroca==='Dia por dia' ? `${br(d.dataOrigem)} → ${br(d.dataDestino)}`
               : d.tipoTroca==='Turno por turno' ? `${d.turnoAtual} → ${d.turnoDestino}`
-              : `${d.postoAtual} → ${d.postoDestino}`;
+              : `${d.postoAtual} (${d.cidadeAtual}) → ${d.postoDestino} (${d.cidadeDestino})`;
     $('ok-resumo').innerHTML = [
       ['Solicitante', d.nome],['Tipo', d.tipoTroca],['Detalhe', det],
       ['Modalidade', d.modalidade + (d.modalidade==='Temporária'?` (${br(d.periodoInicio)} a ${br(d.periodoFim)})`:'')],
-      ['Colega', d.colegaNome + ' — ' + d.colegaPosto],['Situação','Aguardando supervisor']
+      ['Colega', d.colegaNome + ' — ' + d.colegaPosto + ' / ' + d.colegaCidade],
+      ['Situação','Aguardando supervisor']
     ].map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join('');
     $('form-area').style.display='none';
     $('tela-ok').style.display='block';
