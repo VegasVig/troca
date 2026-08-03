@@ -45,12 +45,6 @@ h1{font-family:'Orbitron',sans-serif;font-weight:800;font-size:22px;letter-spaci
 
 label{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
   color:var(--cinza);margin:0 0 6px;font-weight:600}
-  .painel-link{position:fixed;top:14px;right:14px;z-index:20;display:flex;align-items:center;gap:7px;
-  padding:9px 14px;border:1px solid var(--borda);border-radius:99px;background:rgba(10,10,10,.85);
-  backdrop-filter:blur(8px);color:var(--prata);text-decoration:none;font-size:12px;font-weight:600;
-  letter-spacing:.14em;text-transform:uppercase;transition:.15s}
-.painel-link:hover{border-color:var(--prata);color:#fff}
-@media print{.painel-link{display:none}}
 input,select,textarea{width:100%;background:#141414;color:var(--prata-claro);
   border:1px solid var(--borda);border-radius:10px;padding:12px 13px;font-family:inherit;font-size:16px;
   outline:none;transition:border-color .15s,box-shadow .15s}
@@ -122,7 +116,6 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
 </head>
 <body>
 <div class="wrap">
-  <a class="painel-link" href="dashboard.html">🔒 Painel</a>
 
 <header>
   <img src="assets/logovegas.png" alt="Vegas Vigilância e Segurança">
@@ -144,7 +137,8 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
     <div class="campo"><label>Nome completo <span class="obrig">*</span></label>
       <input id="nome" autocomplete="name" placeholder="Nome como consta no cadastro"></div>
     <div class="linha">
-      <div class="campo"><label>Matrícula</label><input id="cpf" inputmode="numeric"></div>
+      <div class="campo"><label>CPF <span class="obrig">*</span></label>
+        <input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
       <div class="campo"><label>Função</label><input id="funcao" placeholder="Vigilante, porteiro..."></div>
     </div>
     <div class="campo"><label>WhatsApp <span class="obrig">*</span></label>
@@ -219,9 +213,13 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
       <input id="colegaNome" placeholder="Quem vai assumir / trocar com você">
       <div class="dica">É o colega que fica no seu lugar (ou com quem você troca).</div></div>
     <div class="linha">
-      <div class="campo"><label>Matrícula do colega</label><input id="colegaCpf" inputmode="numeric"></div>
+      <div class="campo"><label>CPF do colega <span class="obrig">*</span></label>
+        <input id="colegaCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
       <div class="campo"><label>WhatsApp do colega</label><input id="colegaTelefone" inputmode="tel" maxlength="16"></div>
     </div>
+    <div class="campo"><label>Posto de serviço do colega <span class="obrig">*</span></label>
+      <input id="colegaPosto" list="l-postos" placeholder="Selecione ou digite">
+      <div class="dica">Onde o colega trabalha hoje.</div></div>
   </div>
 
   <!-- 6 -->
@@ -280,7 +278,7 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
 </div>
 
 <script>
-const API_URL = 'Chttps://script.google.com/macros/s/AKfycbypIVC5lbX8EFaNIwctZlmlKUsI7JnyO4V0uQcCGLF1h2AI0A9RXNc-Q1oTXPoQluEl/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyjKLkq8kWd6JC6a9SBHzTJjtTvX1gCCuCbv_X6xdIbdR3V7M6RhhsoM3cuCmXDaaH9/exec';
 
 const RESERVA = {
   Postos:['Sede Administrativa','Portaria Central','Ronda Motorizada'],
@@ -315,6 +313,27 @@ function mask(el){
   });
 }
 mask($('telefone')); mask($('colegaTelefone'));
+
+function maskCpf(el){
+  el.addEventListener('input',()=>{
+    let v = el.value.replace(/\D/g,'').slice(0,11);
+    v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3')
+         .replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/,'$1.$2.$3-$4');
+    el.value = v;
+  });
+}
+maskCpf($('cpf')); maskCpf($('colegaCpf'));
+
+function cpfValido(str){
+  const c = String(str||'').replace(/\D/g,'');
+  if(c.length!==11 || /^(\d)\1{10}$/.test(c)) return false;
+  for(let t=9;t<11;t++){
+    let s=0; for(let i=0;i<t;i++) s+=parseInt(c[i],10)*((t+1)-i);
+    let d=(s*10)%11; if(d===10) d=0;
+    if(d!==parseInt(c[t],10)) return false;
+  }
+  return true;
+}
 
 $('motivo').addEventListener('input',e=>$('cont').textContent=e.target.value.length);
 $('nome').addEventListener('input',e=>$('nome-sig1').textContent=e.target.value.trim()||'Solicitante');
@@ -396,11 +415,12 @@ $('btn').addEventListener('click', async ()=>{
     periodoInicio:$('periodoInicio').value, periodoFim:$('periodoFim').value,
     turnoDestino:$('turnoDestino').value, postoDestino:$('postoDestino').value.trim(),
     colegaNome:$('colegaNome').value.trim(), colegaCpf:$('colegaCpf').value.trim(),
-    colegaTelefone:$('colegaTelefone').value.trim(),
+    colegaTelefone:$('colegaTelefone').value.trim(), colegaPosto:$('colegaPosto').value.trim(),
     motivo:$('motivo').value.trim()
   };
 
   if(!d.nome) return erro('Informe seu nome completo.');
+  if(!cpfValido(d.cpf)) return erro('CPF do solicitante inválido. Confira os números.');
   if(d.telefone.replace(/\D/g,'').length<10) return erro('Informe um WhatsApp válido com DDD.');
   if(!d.postoAtual) return erro('Informe o posto atual.');
   if(!d.turnoAtual) return erro('Selecione o turno atual.');
@@ -413,6 +433,9 @@ $('btn').addEventListener('click', async ()=>{
   if(d.tipoTroca==='Posto por posto' && !d.postoDestino) return erro('Informe o posto desejado (passo 4).');
   if(d.tipoTroca==='Posto por posto' && d.postoDestino.toLowerCase()===d.postoAtual.toLowerCase()) return erro('O posto desejado é igual ao posto atual.');
   if(!d.colegaNome) return erro('Informe o nome do colega envolvido.');
+  if(!cpfValido(d.colegaCpf)) return erro('CPF do colega inválido. Confira os números.');
+  if(d.cpf.replace(/\D/g,'')===d.colegaCpf.replace(/\D/g,'')) return erro('O CPF do colega não pode ser igual ao seu.');
+  if(!d.colegaPosto) return erro('Informe o posto de serviço do colega.');
   if(d.motivo.length<15) return erro('Descreva o motivo com mais detalhe (mínimo 15 caracteres).');
   if(pads.sig1.vazio()) return erro('Falta a assinatura do solicitante.');
   if(pads.sig2.vazio()) return erro('Falta a assinatura do colega envolvido.');
@@ -436,7 +459,7 @@ $('btn').addEventListener('click', async ()=>{
     $('ok-resumo').innerHTML = [
       ['Solicitante', d.nome],['Tipo', d.tipoTroca],['Detalhe', det],
       ['Modalidade', d.modalidade + (d.modalidade==='Temporária'?` (${br(d.periodoInicio)} a ${br(d.periodoFim)})`:'')],
-      ['Colega', d.colegaNome],['Situação','Aguardando supervisor']
+      ['Colega', d.colegaNome + ' — ' + d.colegaPosto],['Situação','Aguardando supervisor']
     ].map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join('');
     $('form-area').style.display='none';
     $('tela-ok').style.display='block';

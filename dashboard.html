@@ -329,11 +329,13 @@ function cardItem(d){
     <div class="rota"><span class="de">${esc(de.length===10&&de.includes('-')?br(de):de)}</span>
       <span class="seta">→</span><span class="para">${esc(para.length===10&&para.includes('-')?br(para):para)}</span></div>
     <div class="grade">
-      <div class="dado"><b>Solicitante</b>${esc(d.nome)}${d.matricula?' · '+esc(d.matricula):''}</div>
+      <div class="dado"><b>Solicitante</b>${esc(d.nome)}</div>
+      <div class="dado"><b>CPF</b>${esc(d.cpf||'—')}</div>
       <div class="dado"><b>Função / escala</b>${esc(d.funcao||'—')} · ${esc(d.escala||'—')}</div>
       <div class="dado"><b>Posto atual</b>${esc(d.postoAtual)}</div>
       <div class="dado"><b>Turno atual</b>${esc(d.turnoAtual)}</div>
-      <div class="dado"><b>Solicita a</b>${esc(d.colegaNome)}${d.colegaTelefone?' · '+esc(d.colegaTelefone):''}</div>
+      <div class="dado"><b>Solicita a</b>${esc(d.colegaNome)}${d.colegaCpf?'<br>CPF '+esc(d.colegaCpf):''}${d.colegaTelefone?'<br>'+esc(d.colegaTelefone):''}</div>
+      <div class="dado"><b>Posto do colega</b>${esc(d.colegaPosto||'—')}</div>
       <div class="dado"><b>Período</b>${per}</div>
       <div class="dado"><b>Contato</b>${esc(d.telefone)}</div>
       ${d.status!=='Pendente'?`<div class="dado"><b>Decidido por</b>${esc(d.supervisor||'—')} · ${esc(d.dataDecisao||'')}</div>`:''}
@@ -419,14 +421,15 @@ function imprimir(proto){
     <div class="cab"><h2>VEGAS VIGILÂNCIA E SEGURANÇA — SOLICITAÇÃO DE TROCA</h2>
       <div style="font-size:11px">Protocolo ${d.protocolo} · Registrado em ${esc(d.registro)} · Situação: ${esc(d.status)}</div></div>
     <table>
-      ${linha('Solicitante', d.nome + (d.matricula?' — matrícula '+d.matricula:''))}
+      ${linha('Solicitante', d.nome + (d.cpf?' — CPF '+d.cpf:''))}
       ${linha('Função / escala', (d.funcao||'—')+' / '+(d.escala||'—'))}
       ${linha('Contato', d.telefone)}
       ${linha('Posto e turno atual', d.postoAtual+' — '+d.turnoAtual)}
       ${linha('Tipo de troca', d.tipoTroca)}
       ${linha('Modalidade', d.modalidade + (d.periodoInicio?' ('+br(d.periodoInicio)+' a '+br(d.periodoFim)+')':''))}
       ${linha('Troca', br(de)+'  →  '+br(para))}
-      ${linha('Solicita a', d.colegaNome + (d.colegaMatricula?' — matrícula '+d.colegaMatricula:''))}
+      ${linha('Solicita a', d.colegaNome + (d.colegaCpf?' — CPF '+d.colegaCpf:''))}
+      ${linha('Posto do colega', d.colegaPosto)}
       ${linha('Motivo', d.motivo)}
       ${linha('Decisão', d.status + (d.supervisor?' por '+d.supervisor:'') + (d.dataDecisao?' em '+d.dataDecisao:''))}
       ${d.observacao?linha('Observação da supervisão', d.observacao):''}
@@ -441,9 +444,9 @@ function imprimir(proto){
 
 // ─────────── CSV
 $('btCsv').addEventListener('click',()=>{
-  const cols=['protocolo','registro','nome','matricula','funcao','telefone','postoAtual','turnoAtual','escala',
+  const cols=['protocolo','registro','nome','cpf','funcao','telefone','postoAtual','turnoAtual','escala',
     'tipoTroca','modalidade','dataOrigem','dataDestino','periodoInicio','periodoFim','turnoDestino','postoDestino',
-    'colegaNome','colegaTelefone','motivo','status','supervisor','observacao','dataDecisao'];
+    'colegaNome','colegaCpf','colegaTelefone','colegaPosto','motivo','status','supervisor','observacao','dataDecisao'];
   const L=filtradas();
   const csv=[cols.join(';')].concat(L.map(d=>cols.map(c=>`"${String(d[c]||'').replace(/"/g,'""')}"`).join(';'))).join('\n');
   const a=document.createElement('a');
