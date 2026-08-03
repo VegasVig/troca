@@ -144,7 +144,7 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
     <div class="campo"><label>Nome completo <span class="obrig">*</span></label>
       <input id="nome" autocomplete="name" placeholder="Nome como consta no cadastro"></div>
     <div class="linha">
-      <div class="campo"><label>Matrícula</label><input id="matricula" inputmode="numeric"></div>
+      <div class="campo"><label>Matrícula</label><input id="cpf" inputmode="numeric"></div>
       <div class="campo"><label>Função</label><input id="funcao" placeholder="Vigilante, porteiro..."></div>
     </div>
     <div class="campo"><label>WhatsApp <span class="obrig">*</span></label>
@@ -219,7 +219,7 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
       <input id="colegaNome" placeholder="Quem vai assumir / trocar com você">
       <div class="dica">É o colega que fica no seu lugar (ou com quem você troca).</div></div>
     <div class="linha">
-      <div class="campo"><label>Matrícula do colega</label><input id="colegaMatricula" inputmode="numeric"></div>
+      <div class="campo"><label>Matrícula do colega</label><input id="colegaCpf" inputmode="numeric"></div>
       <div class="campo"><label>WhatsApp do colega</label><input id="colegaTelefone" inputmode="tel" maxlength="16"></div>
     </div>
   </div>
@@ -387,7 +387,7 @@ $('btn').addEventListener('click', async ()=>{
 
   const d = {
     action:'criar',
-    nome:$('nome').value.trim(), matricula:$('matricula').value.trim(),
+    nome:$('nome').value.trim(), cpf:$('cpf').value.trim(),
     funcao:$('funcao').value.trim(), telefone:$('telefone').value.trim(),
     postoAtual:$('postoAtual').value.trim(), turnoAtual:$('turnoAtual').value,
     escala:$('escala').value,
@@ -395,7 +395,7 @@ $('btn').addEventListener('click', async ()=>{
     dataOrigem:$('dataOrigem').value, dataDestino:$('dataDestino').value,
     periodoInicio:$('periodoInicio').value, periodoFim:$('periodoFim').value,
     turnoDestino:$('turnoDestino').value, postoDestino:$('postoDestino').value.trim(),
-    colegaNome:$('colegaNome').value.trim(), colegaMatricula:$('colegaMatricula').value.trim(),
+    colegaNome:$('colegaNome').value.trim(), colegaCpf:$('colegaCpf').value.trim(),
     colegaTelefone:$('colegaTelefone').value.trim(),
     motivo:$('motivo').value.trim()
   };
