@@ -31,6 +31,14 @@ h1{font-family:'Orbitron',sans-serif;font-weight:800;font-size:22px;letter-spaci
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--cinza);font-size:14px;letter-spacing:.22em;text-transform:uppercase}
 
+.painel-link{position:fixed;top:14px;right:14px;z-index:20;display:inline-flex;align-items:center;gap:7px;
+  padding:9px 14px;border:1px solid var(--borda);border-radius:99px;background:rgba(10,10,10,.85);
+  backdrop-filter:blur(8px);color:var(--prata);text-decoration:none;font-size:12px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;transition:.15s}
+.painel-link:hover{border-color:var(--prata);color:#fff}
+.painel-link:focus-visible{outline:2px solid var(--prata);outline-offset:2px}
+@media print{.painel-link{display:none}}
+
 .aviso{border:1px solid rgba(245,165,36,.35);background:rgba(245,165,36,.07);
   border-radius:12px;padding:13px 15px;font-size:15px;color:#F7D08A;margin-bottom:20px}
 .aviso b{color:#FFD79A}
@@ -116,6 +124,8 @@ footer{text-align:center;color:#5a5a5a;font-size:12px;letter-spacing:.16em;
 </head>
 <body>
 <div class="wrap">
+
+<a class="painel-link" href="dashboard.html">&#128274; Painel</a>
 
 <header>
   <img src="assets/logovegas.png" alt="Vegas Vigilância e Segurança">
